@@ -17,7 +17,7 @@ class UserController extends Controller
 
     public function show($id)
     {
-        return User::findOrFail($id)->with(['bookings', 'bookings.showtime', 'bookings.showtime.theater', 'bookings.showtime.movie', 'bookings.seats', 'bookings.seats.seat'])->get();
+        return User::with(['bookings', 'bookings.showtime', 'bookings.showtime.theater', 'bookings.showtime.movie', 'bookings.seats', 'bookings.seats.seat'])->findOrFail($id);
     }
 
     public function store(Request $request)
