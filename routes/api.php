@@ -26,8 +26,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/theaters/{id}', [TheaterController::class, 'update']);
         Route::delete('/theaters/{id}', [TheaterController::class, 'destroy']);
         Route::post('/showtimes/create_update', [ShowTimeController::class, 'sync']);
-        Route::post('/bookings', [BookingController::class, 'store']);
-        Route::put('/bookings/{id}', [BookingController::class, 'update']);
+        
     });
 
     // Admin + client routes
@@ -42,6 +41,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/showtimes/{id}', [ShowTimeController::class, 'show']);
         Route::get('/bookings', [BookingController::class, 'index']);
         Route::get('/bookings/{id}', [BookingController::class, 'show']);
+        Route::post('/bookings', [BookingController::class, 'store']);
+        Route::put('/bookings/{id}', [BookingController::class, 'update']);
     });
 
 });
