@@ -13,12 +13,12 @@ class MovieController extends Controller
 {   
     public function index()
     {
-        return Movie::with('creator')->get();
+        return Movie::with('creator')->with('showtimes')->get();
     }
 
     public function show($id)
     {
-        return Movie::with('creator')->findOrFail($id);
+        return Movie::with('creator')->with('showtimes')->findOrFail($id);
     }
 
     public function store(Request $request)

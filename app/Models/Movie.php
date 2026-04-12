@@ -19,4 +19,8 @@ class Movie extends Model
     {
         return $this->belongsTo(User::class, 'created_by');
     }
+    public function showtimes()
+    {
+        return $this->hasMany(ShowTime::class);
+    }
 }
