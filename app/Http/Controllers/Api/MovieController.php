@@ -18,7 +18,22 @@ class MovieController extends Controller
 
     public function show($id)
     {
-        return Movie::with('creator')->with('showtimes')->findOrFail($id);
+        $movie = Movie::with([
+            'creator',
+            'showtimes.theater' => function ($q) {
+                $q->withCount([
+                    'seats as total_seats',
+                    'activeSeats as active_seats',
+                    'bookedSeats as booked_seats'
+                ]);
+            },
+            'showtimes.theater.seats',
+            'showtimes.bookings.seats',
+            'showtimes.bookings.user',
+            'showtimes.bookings.seats.seat'
+        ])->findOrFail($id);
+
+        return response()->json($movie);
     }
 
     public function store(Request $request)

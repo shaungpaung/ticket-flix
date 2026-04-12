@@ -16,4 +16,9 @@ class BookingSeat extends Model
     {
         return $this->belongsTo(Booking::class);
     }
+
+    public function seat()
+    {
+        return $this->belongsTo(TheaterSeat::class, 'seat_id');
+    }
 }

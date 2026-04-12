@@ -22,4 +22,9 @@ class ShowTime extends Model
     {
         return $this->belongsTo(Theater::class);
     }
+
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class, 'showtime_id');
+    }
 }
