@@ -16,25 +16,51 @@ class MovieController extends Controller
         return Movie::with('creator')->with('showtimes')->get();
     }
 
-    public function show($id)
-    {
-        $movie = Movie::with([
-            'creator',
-            'showtimes.theater' => function ($q) {
+   public function show($id)
+{
+    $movie = Movie::with([
+        'creator',
+        'showtimes.theater' => function ($q) {
                 $q->withCount([
-                    'seats as total_seats',
-                    'activeSeats as active_seats',
-                    'bookedSeats as booked_seats'
+                    'seats as total_seats'
                 ]);
             },
-            'showtimes.theater.seats',
-            'showtimes.bookings.seats',
-            'showtimes.bookings.user',
-            'showtimes.bookings.seats.seat'
-        ])->findOrFail($id);
+        'showtimes.theater.seats',
+        'showtimes.bookings.seats',
+        'showtimes.bookings.user',
+        'showtimes.bookings.seats.seat'
+    ])->findOrFail($id);
 
-        return response()->json($movie);
+    $movieArr = $movie->toArray();
+
+    foreach ($movieArr['showtimes'] as &$showtime) {
+
+        $bookedSeatIds = collect($showtime['bookings'])
+            ->flatMap(fn($b) => $b['seats'])
+            ->pluck('seat_id')
+            ->toArray();
+
+        $bookedCount = 0;
+
+        foreach ($showtime['theater']['seats'] as &$seat) {
+
+            $isBooked = in_array($seat['id'], $bookedSeatIds);
+
+            $seat['is_booked'] = $isBooked;
+
+            if ($isBooked) {
+                $bookedCount++;
+            }
+        }
+
+        $total = $showtime['theater']['total_seats'];
+
+        $showtime['theater']['booked_seats'] = $bookedCount;
+        $showtime['theater']['unbooked_seats'] = $total - $bookedCount;
     }
+
+    return response()->json($movieArr);
+}
 
     public function store(Request $request)
     {

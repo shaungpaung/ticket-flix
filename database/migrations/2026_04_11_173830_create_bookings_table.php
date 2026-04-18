@@ -14,7 +14,9 @@ return new class extends Migration
         Schema::create('bookings', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('showtime_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('showtime_id')
+                    ->constrained('show_times')
+                    ->cascadeOnDelete();
             $table->string('booking_ref')->unique();
             $table->decimal('total_amount',10,2);
             $table->enum('status',[

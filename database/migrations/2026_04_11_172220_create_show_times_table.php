@@ -13,7 +13,9 @@ return new class extends Migration
     {
         Schema::create('show_times', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('movie_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('movie_id')
+            ->constrained('movies')
+            ->cascadeOnDelete();
             $table->foreignId('theater_id')->constrained()->cascadeOnDelete();
             $table->dateTime('show_datetime');
             $table->enum('status', [

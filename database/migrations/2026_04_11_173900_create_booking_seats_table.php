@@ -13,7 +13,9 @@ return new class extends Migration
     {
         Schema::create('booking_seats', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('booking_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('booking_id')
+                ->constrained('bookings')
+                ->cascadeOnDelete();
             $table->foreignId('seat_id')->constrained('theater_seats')->cascadeOnDelete();
             $table->decimal('price_at_booking',10,2);
             $table->timestamps();

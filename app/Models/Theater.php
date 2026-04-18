@@ -12,7 +12,7 @@ class Theater extends Model
         'total_rows',
         'total_columns'
     ];
-
+    protected $appends = ['is_booked'];
     public function seats()
     {
         return $this->hasMany(TheaterSeat::class);
@@ -30,4 +30,9 @@ class Theater extends Model
             ->where('is_active', false);
     }
 
+   public function getIsBookedAttribute()
+    {
+        return in_array($this->id, $this->__booked_ids ?? []);
+    }
+    
 }
