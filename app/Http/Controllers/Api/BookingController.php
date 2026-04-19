@@ -19,40 +19,46 @@ class BookingController extends Controller
         'seats' => 'required|array'
     ]);
 
-    $ref = 'BK'.time();
+    // ✅ check booked seats (IMPORTANT)
+    $alreadyBooked = BookingSeat::whereIn('seat_id', $data['seats'])
+        ->whereHas('booking', function ($q) use ($data) {
+            $q->where('showtime_id', $data['showtime_id'])
+              ->where('status', '!=', 'cancelled');
+        })
+        ->pluck('seat_id')
+        ->toArray();
 
-    $total = 0;
-
-    foreach($data['seats'] as $seatId){
-
-        $seat = TheaterSeat::where('id',$seatId)
-            ->where('is_active',true)
-            ->firstOrFail();
-
-        $total += $seat->base_price;
+    if (!empty($alreadyBooked)) {
+        return response()->json([
+            'message' => 'Seats already booked',
+            'seats' => $alreadyBooked
+        ], 422);
     }
 
+    // ✅ calculate total
+    $total = TheaterSeat::whereIn('id', $data['seats'])
+        ->sum('base_price');
+
     $booking = Booking::create([
-        'user_id'=>$data['user_id'],
-        'showtime_id'=>$data['showtime_id'],
-        'booking_ref'=>$ref,
-        'total_amount'=>$total,
-        'status'=>'pending',
-        'booked_at'=>now()
+        'user_id' => $data['user_id'],
+        'showtime_id' => $data['showtime_id'],
+        'booking_ref' => 'BK' . time(),
+        'total_amount' => $total,
+        'status' => 'pending',
+        'booked_at' => now()
     ]);
 
-    foreach($data['seats'] as $seatId){
-
+    // ✅ insert booking seats
+    foreach ($data['seats'] as $seatId) {
         $seat = TheaterSeat::find($seatId);
 
         BookingSeat::create([
-            'booking_id'=>$booking->id,
-            'seat_id'=>$seatId,
-            'price_at_booking'=>$seat->base_price
+            'booking_id' => $booking->id,
+            'seat_id' => $seatId,
+            'price_at_booking' => $seat->base_price
         ]);
     }
-    TheaterSeat::whereIn('id',$data['seats'])
-        ->update(['is_active'=>false]);
+
     return response()->json($booking->load('seats'));
 }
 public function index()
@@ -73,29 +79,9 @@ public function update(Request $request, $id)
         'status' => 'required|in:pending,confirm,cancelled'
     ]);
 
+    // ✅ just update status
     $booking->update($data);
 
-    // update seats availability
-    if ($data['status'] === 'cancelled') {
-
-        foreach ($booking->seats as $seat) {
-            $seatModel = TheaterSeat::find($seat->seat_id);
-            $seatModel->update([
-                'is_active' => true
-            ]);
-        }
-
-    } else { // pending or confirm
-
-        foreach ($booking->seats as $seat) {
-            $seatModel = TheaterSeat::find($seat->seat_id);
-            $seatModel->update([
-                'is_active' => false
-            ]);
-        }
-
-    }
-
-    return $booking->load('seats');
+    return response()->json($booking->load('seats'));
 }
 }
