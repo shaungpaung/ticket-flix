@@ -67,7 +67,7 @@ class MovieController extends Controller
         $data = $request->validate([
             'movie_name' => 'required|string|max:255',
             'director'   => 'required|string|max:255',
-            'genre'      => ['sometimes', Rule::in(Movie::STATIC_GENRES)],
+            'genre'      => 'required|string|max:255',
             'description'=> 'nullable|string',
             'movie_poster_url'     => 'required|string|max:2048',
         ]);
@@ -92,7 +92,7 @@ class MovieController extends Controller
         'movie_name' => 'sometimes|string|max:255',
         'director' => 'sometimes|string|max:255',
         'movie_poster_url' => 'sometimes|url|max:2048', // accept URL only
-        'genre' => ['sometimes', Rule::in(Movie::STATIC_GENRES)],
+        'genre' => 'required|string|max:255',
         'description' => 'sometimes|string',
     ]);
 
